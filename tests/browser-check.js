@@ -92,7 +92,7 @@
    if(p==='avoid'){const s=factoryFrames[0];expect(FactoryModel.findSafeOrder(s.slots,s.phase).join('')==='BAC'&&!FactoryModel.findSafeOrder({...s.slots,oven2:'C'},s.phase),'Independent safety decision');}
    runs.工廠++;await fit('factory');
  }
- click('.present-help');expect(q('.present-dialog').open&&all('.present-dialog a[href$=".pdf"]').length===4,'Original PDFs accessible');click('.present-dialog button');expect(!q('.present-dialog').open,'Guide close');
+ click('.present-help');expect(q('.present-dialog').open&&all('.present-dialog a[href$=".pdf"]').length===6,'Original PDFs accessible');click('.present-dialog button');expect(!q('.present-dialog').open,'Guide close');
  // Check the remaining controls through the same visible elements used at the podium.
  for(const world of ['restaurant','fastfood']){
    click('#'+world+'Tab');await paint();
@@ -116,8 +116,8 @@
  }
  click('#restaurantTab');
  by('restaurantTab').dispatchEvent(new KeyboardEvent('keydown',{key:'End',bubbles:true}));
- expect(!by('factoryPanel').hidden,'Keyboard End selects factory');
- by('factoryTab').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
+ expect(!by('irrigationPanel').hidden,'Keyboard End selects irrigation');
+ by('irrigationTab').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
  expect(!by('restaurantPanel').hidden,'Keyboard wrap to restaurant');
  click('[data-scene="0"]');await paint();
  return {runs,steps,assertions:tests};

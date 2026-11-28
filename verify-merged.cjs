@@ -26,5 +26,5 @@ for(const kind of ['fcfs','sjf','srtf','aging']){
  for(const policy of policies)run(`fastPolicy='${policy}';resetFastFood();for(fastPos=0;fastPos<fastFrames.length;fastPos++)renderFastFood();fastPos=0;renderFastFood();`);
 }
 elements.get('fastfoodTab').onkeydown({key:'ArrowRight',preventDefault(){}});assert.equal(elements.get('factoryPanel').hidden,false);
-elements.get('factoryTab').onkeydown({key:'ArrowRight',preventDefault(){}});assert.equal(elements.get('restaurantPanel').hidden,false);
-console.log('PASS: one DOM, unique IDs, four page tabs, timer pausing, preserved progress, keyboard navigation and original UI frames.');
+for(const [from,to] of [['factory','warehouse'],['warehouse','irrigation'],['irrigation','restaurant']]){elements.get(from+'Tab').onkeydown({key:'ArrowRight',preventDefault(){}});assert.equal(elements.get(to+'Panel').hidden,false);}
+console.log('PASS: one DOM, unique IDs, six page tabs, timer pausing, preserved progress, keyboard navigation and original UI frames.');

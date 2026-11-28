@@ -51,5 +51,5 @@ assert.equal(factory.findSafeOrder({...before.slots,oven2:'C'},before.phase),nul
 const buffered = factory.simulate('buffer');
 assert(buffered.some(f=>f.slots.buffer==='A'&&f.slots.oven1===null&&f.slots.sugar==='B'));
 assert(buffered.some(f=>f.slots.buffer==='A'&&f.slots.oven1==='B'&&f.slots.sugar===null));
-assert.equal(fs.readdirSync('dist/references').filter(name=>name.endsWith('.pdf')).length,4);
+assert.equal(fs.readdirSync('dist/references').filter(name=>name.endsWith('.pdf')).length,6);
 console.log('PASS: PDF examples, cast, times, batch order, roles, tongs ownership and safety decision.');
