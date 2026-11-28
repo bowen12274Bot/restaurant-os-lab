@@ -1,0 +1,44 @@
+name: Report tests
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  models:
+    name: Scenario models and source requirements
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify all models and the integrated site
+        run: |
+          for suite in verify.cjs verify-*.cjs; do
+            node "$suite"
+          done
+
+  browser:
+    name: Edge ${{ matrix.width }} × ${{ matrix.height }}
+    runs-on: windows-2022
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - width: 1280
+            height: 625
+          - width: 1366
+            height: 768
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/edge.cjs ${{ matrix.width }} ${{ matrix.height }}

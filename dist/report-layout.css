@@ -72,7 +72,13 @@
   padding: 0;
 }
 .screen-layout > main > :is(#buffetPanel,#fastfoodPanel) { padding-block: 0; }
-.screen-layout :is(#scenarios,#buffetScenarios,#fastScenarios,#factoryScenarios) {
+.scene-menu { grid-area: 1 / 1; min-width: 0; min-height: 0; overflow-y: auto; }
+.world-question {
+  margin: 0 0 5px; padding: 7px 12px 11px; border-bottom: 1px solid var(--border);
+  color: #254a39; font-size: 14px; line-height: 1.6; font-weight: 600;
+}
+.world-question > span { display: block; margin-bottom: 3px; font-size: 11px; color: var(--secondary); }
+.screen-layout :is(#scenarios,#buffetScenarios,#fastScenarios,#factoryScenarios,#warehouseScenarios,#irrigationScenarios) {
   grid-area: 1 / 1;
   align-self: start;
   display: flex;
@@ -83,11 +89,13 @@
   padding: 5px 0;
   border: none;
 }
-.screen-layout :is(#scenarios,#buffetScenarios,#fastScenarios,#factoryScenarios)::before {
+.screen-layout :is(#scenarios,#buffetScenarios,#fastScenarios,#factoryScenarios,#warehouseScenarios,#irrigationScenarios)::before {
   content: "子情境"; padding: 3px 12px 6px; color: var(--secondary); font-size: 12px; font-weight: 700;
 }
-.screen-layout :is(#scenarios,#buffetScenarios,#fastScenarios,#factoryScenarios) button {
+.screen-layout :is(#scenarios,#buffetScenarios,#fastScenarios,#factoryScenarios,#warehouseScenarios,#irrigationScenarios) button {
   flex: none;
+  display: flex;
+  flex-direction: column;
   align-items: flex-start;
   justify-content: center;
   gap: 4px;
@@ -102,8 +110,8 @@
   text-align: left;
   transform: none;
 }
-.screen-layout :is(#scenarios,#buffetScenarios,#fastScenarios,#factoryScenarios) button:hover { background: #e3ebe6; }
-.screen-layout :is(#scenarios,#buffetScenarios,#fastScenarios,#factoryScenarios) button.active {
+.screen-layout :is(#scenarios,#buffetScenarios,#fastScenarios,#factoryScenarios,#warehouseScenarios,#irrigationScenarios) button:hover { background: #e3ebe6; }
+.screen-layout :is(#scenarios,#buffetScenarios,#fastScenarios,#factoryScenarios,#warehouseScenarios,#irrigationScenarios) button.active {
   border-color: #bdd2c4;
   background: #dceade !important;
   color: #173f2e !important;
@@ -207,6 +215,8 @@
   .screen-layout .screen-inspector { position: absolute; inset: 0 0 0 auto; width: min(258px,88%); grid-area: 2 / 1; z-index: 5; box-shadow: -3px 0 12px #284a361c; }
 }
 @media(max-width:800px) {
+  .world-question { margin: 0 0 3px; padding: 3px 5px; font-size: 12px; line-height: 1.45; }
+  .world-question > span { display: inline; margin-right: 8px; }
   .screen-layout { grid-template-rows: auto minmax(0,1fr); }
   .screen-layout > header { flex-wrap: wrap; gap: 5px; padding: 5px 10px 0; }
   .screen-layout header .brand { margin-right: auto; }
@@ -214,10 +224,10 @@
   .screen-layout header .scenario-switch button { flex: 1; font-size: 13px; }
   .screen-layout > main { padding: 5px 6px 6px; }
   .screen-layout > main > section[role=tabpanel] { grid-template: auto minmax(0,1fr) / minmax(0,1fr); gap: 4px; }
-  .screen-layout :is(#scenarios,#buffetScenarios,#fastScenarios,#factoryScenarios) { flex-direction: row; gap: 2px; padding: 0; }
-  .screen-layout :is(#scenarios,#buffetScenarios,#fastScenarios,#factoryScenarios)::before { display: none; }
-  .screen-layout :is(#scenarios,#buffetScenarios,#fastScenarios,#factoryScenarios) button { flex: 1 1 0; padding: 4px; align-items: center; text-align: center; font-size: 12px; gap: 1px; min-height: 0; }
-  .screen-layout :is(#scenarios,#buffetScenarios,#fastScenarios,#factoryScenarios) button.active { box-shadow: inset 0 -2px #377458; }
+  .screen-layout :is(#scenarios,#buffetScenarios,#fastScenarios,#factoryScenarios,#warehouseScenarios,#irrigationScenarios) { flex-direction: row; gap: 2px; padding: 0; }
+  .screen-layout :is(#scenarios,#buffetScenarios,#fastScenarios,#factoryScenarios,#warehouseScenarios,#irrigationScenarios)::before { display: none; }
+  .screen-layout :is(#scenarios,#buffetScenarios,#fastScenarios,#factoryScenarios,#warehouseScenarios,#irrigationScenarios) button { flex: 1 1 0; padding: 4px; align-items: center; text-align: center; font-size: 12px; gap: 1px; min-height: 0; }
+  .screen-layout :is(#scenarios,#buffetScenarios,#fastScenarios,#factoryScenarios,#warehouseScenarios,#irrigationScenarios) button.active { box-shadow: inset 0 -2px #377458; }
   .screen-layout .algorithm-caption { font-size: 10px; }
   .screen-layout :is(.workspace,.extra-lab) { grid-area: 2 / 1; }
   .screen-layout .screen-controls { padding: 6px 9px; }

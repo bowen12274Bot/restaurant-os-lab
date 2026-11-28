@@ -1,14 +1,15 @@
-const factoryAlgorithms = {
-  "unsafe": "Deadlock（死結）・立即分配空爐造成循環等待",
-  "serial": "Deadlock Prevention（死結預防）・循序加工",
-  "avoid": "Deadlock Avoidance（死結避免）・銀行家演算法（Banker’s Algorithm）的安全性檢查類比",
-  "buffer": "Deadlock Prevention（死結預防）・暫放半成品以釋放工位"
+const factoryTopics = {
+  unsafe: {question:'空爐先給 C 批初烤，B 批上糖後還能回爐嗎？', algorithm:'Deadlock（死結）・立即分配空爐造成循環等待'},
+  serial: {question:'等上一批出貨才讓下一批進爐，能避免工位互等嗎？', algorithm:'Deadlock Prevention（死結預防）・循序加工'},
+  avoid: {question:'讓 C 批占用最後一個空爐後，還有讓三批都出貨的順序嗎？', algorithm:'Deadlock Avoidance（死結避免）・銀行家演算法（Banker’s Algorithm）的安全性檢查類比'},
+  buffer: {question:'上糖站忙碌時，增加一個暫放位能讓哪個批次先騰出烤爐？', algorithm:'Deadlock Prevention（死結預防）・暫放半成品以釋放工位'}
 };
 let factoryTimer=null,factoryPos=0,factoryPolicy='unsafe',factoryFrames=FactoryModel.simulate('unsafe');
 function stopFactory(){clearInterval(factoryTimer);factoryTimer=null;document.getElementById('fxPlay').textContent='▶ 自動播放';}
 function renderFactory(){
  const $=id=>document.getElementById(id),f=factoryFrames[factoryPos];
- document.getElementById('factoryAlgorithm').textContent = factoryAlgorithms[factoryPolicy];
+ $('fxQuestion').textContent=factoryTopics[factoryPolicy].question;
+ $('factoryAlgorithm').textContent=factoryTopics[factoryPolicy].algorithm;
  $('fxAction').textContent=f.title;$('fxReason').textContent=f.reason;
  $('fxStep').textContent=`${factoryPos} / ${factoryFrames.length-1}`;
  $('fxDone').textContent=`${f.done.length} / 3 批`;

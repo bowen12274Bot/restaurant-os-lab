@@ -1,9 +1,9 @@
 const $=id=>document.getElementById(id);
 const scenarios=[
- {name:'先到先服務',tag:'01 / FCFS',desc:'晚上七點，顧客依登記順序候位。每次桌位整理完成，就讓隊伍最前方且人數符合容量的顧客入座。',options:[['fcfs','依到店登記順序']],capacity:6,clock:'19:00',groups:Array.from({length:10},(_,i)=>[String.fromCharCode(65+i),2,'18:'+String(50+i)])},
- {name:'公平與桌位效率',tag:'02 / PRIORITY',desc:'19:20，兩人情侶已等了二十分鐘，六人家庭稍後抵達。一張六人桌剛整理完成，你會如何安排？',options:[['fcfs','FCFS：先到的顧客優先'],['fit','Priority：桌位匹配優先']],capacity:6,clock:'19:20',groups:[['A',2,'19:00'],['B',6,'19:10']]},
- {name:'預約與提前候位',tag:'04 / ARRIVAL TIME',desc:'正式預約是時段接待承諾；線上取號只是提前加入隊伍。切換制度，看看不同的排序依據。',options:[['reservation','Priority：已報到的預約顧客優先'],['ticket','FCFS：依取號時間'],['checkin','FCFS：依現場報到時間']],capacity:4,clock:'19:30',groups:[]},
- {name:'多人帶位與互斥',tag:'05 / MUTEX',desc:'服務人員 A、B 同時想分配唯一一張四人桌。比較沒有同步保護、專人統一管理，以及紙本或電子系統的互斥機制。',options:[['unsafe','無保護：觀察競爭條件'],['manager','互斥：專人統一安排'],['paper','Mutex：紙本桌位表'],['mutex','Mutex：電子候位系統']],capacity:4,clock:'19:30',groups:[['A',4,'服務人員 A'],['B',4,'服務人員 B']]}
+ {name:'先到先服務',question:'十組顧客依序候位，下一張空桌該通知哪一組？',tag:'01 / FCFS',desc:'晚上七點，顧客依登記順序候位。每次桌位整理完成，就讓隊伍最前方且人數符合容量的顧客入座。',options:[['fcfs','依到店登記順序']],capacity:6,clock:'19:00',groups:Array.from({length:10},(_,i)=>[String.fromCharCode(65+i),2,'18:'+String(50+i)])},
+ {name:'公平與桌位效率',question:'六人桌空出時，該讓久候的兩人先坐，還是安排六人家庭？',tag:'02 / PRIORITY',desc:'19:20，兩人情侶已等了二十分鐘，六人家庭稍後抵達。一張六人桌剛整理完成，你會如何安排？',options:[['fcfs','FCFS：先到的顧客優先'],['fit','Priority：桌位匹配優先']],capacity:6,clock:'19:20',groups:[['A',2,'19:00'],['B',6,'19:10']]},
+ {name:'預約與提前候位',question:'預約、線上取號和現場報到，哪個時間決定誰先入座？',tag:'04 / ARRIVAL TIME',desc:'正式預約是時段接待承諾；線上取號只是提前加入隊伍。切換制度，看看不同的排序依據。',options:[['reservation','Priority：已報到的預約顧客優先'],['ticket','FCFS：依取號時間'],['checkin','FCFS：依現場報到時間']],capacity:4,clock:'19:30',groups:[]},
+ {name:'多人帶位與互斥',question:'兩位服務員同時看到同一張空桌，如何避免重複帶位？',tag:'05 / MUTEX',desc:'服務人員 A、B 同時想分配唯一一張四人桌。比較沒有同步保護、專人統一管理，以及紙本或電子系統的互斥機制。',options:[['unsafe','無保護：觀察競爭條件'],['manager','互斥：專人統一安排'],['paper','Mutex：紙本桌位表'],['mutex','Mutex：電子候位系統']],capacity:4,clock:'19:30',groups:[['A',4,'服務人員 A'],['B',4,'服務人員 B']]}
 ];
 const restaurantTopics = [
   "FCFS",
@@ -64,7 +64,7 @@ function build(){stop();pos=0;frames=[];const s=scenarios[scene];let seated=[],o
  push('本輪模擬完成','可以重設、切換規則，或加入顧客重新實驗。桌位匹配優先可能讓小組久候；本示範未加入老化機制。',4);
 }
 function render(){const s=scenarios[scene],f=frames[pos];$('scenarios').innerHTML=scenarios.map((x,i)=>`<button class="${i===scene?'active':''}" data-scene="${i}" aria-pressed="${i===scene}">${x.name}<span class="algorithm-caption">${restaurantTopics[i]}</span></button>`).join('');document.getElementById('restaurantAlgorithm').textContent = restaurantAlgorithms[policy];
- $('chapter').textContent=s.tag;$('title').textContent=s.name;$('description').textContent=s.desc;$('clock').textContent=s.clock;$('queueTitle').textContent=scene===3?'兩位服務人員':'候位區';$('queueCount').textContent=scene===3?'共享同一張桌位表':`${groups.filter(g=>!f.seated.includes(g.id)).length} 組等候`;
+ $('chapter').textContent=s.tag;$('title').textContent=s.question;$('description').textContent=s.desc;$('clock').textContent=s.clock;$('queueTitle').textContent=scene===3?'兩位服務人員':'候位區';$('queueCount').textContent=scene===3?'共享同一張桌位表':`${groups.filter(g=>!f.seated.includes(g.id)).length} 組等候`;
  $('queue').innerHTML=groups.map(g=>`<div class="customer ${f.selected===g.id?'chosen':''} ${f.seated.includes(g.id)?'seated':''}"><b>${g.id} 組${g.reserved?' · 預約':''}</b><div class="people">${'●'.repeat(g.size)}</div><small>${g.size} 人 · ${f.seated.includes(g.id)?'已安排':'等候中'}</small><small>${g.time}</small></div>`).join('');
  $('table').className=f.conflict?'conflict':f.occupied?'occupied':'';$('table').innerHTML=`<strong>${f.occupied||'空桌'}</strong><small>T01 · ${s.capacity} 人桌</small>`;$('lock').textContent=scene===3?(policy==='unsafe'?'⚠ 無同步保護':policy==='manager'?'分配決定權：領台 A':f.locked?`🔒 ${f.locked} 持有分配權`:'🔓 分配權可取得'):'';
  $('tableNote').textContent=scene===3?'共享資料：桌位狀態與顧客分配紀錄':'座位使用率以目前入座的單組顧客計算';$('progress').textContent=`${pos} / ${frames.length-1}`;$('metricLabel').textContent=scene===3?'成功分配 / 衝突':'座位使用率';const occupant=groups.find(g=>`${g.id} 組`===f.occupied);$('metric').textContent=scene===3?(f.conflict?'重複分配':f.occupied?'1 組 / 無衝突':'0 組'):occupant?`${Math.round(occupant.size/s.capacity*100)}%`:'—';$('rule').textContent=s.options.find(o=>o[0]===policy)[1].split('：').pop();$('stepNumber').textContent=pos;$('action').textContent=f.action;$('reason').textContent=f.reason;

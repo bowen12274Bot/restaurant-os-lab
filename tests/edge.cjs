@@ -27,10 +27,13 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));
  for(let i=0;i<100&&!loaded;i++){await delay(60);loaded=await evaluate("location.pathname.endsWith('dist/index.html') && document.readyState==='complete' && typeof FactoryModel!=='undefined'");}
  if(!loaded)throw Error('Offline entry failed');
  const result=await evaluate(fs.readFileSync(path.join(__dirname,'browser-check.js'),'utf8'));
+ const resources=await evaluate(fs.readFileSync(path.join(__dirname,'resource-check.js'),'utf8'));
+ const comparisons=await evaluate(fs.readFileSync(path.join(__dirname,'comparison-check.js'),'utf8'));
+ const labels=await evaluate(fs.readFileSync(path.join(__dirname,'brief-check.js'),'utf8'));
  if(errors.length)throw Error(errors.join('\n'));
  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
  if(!await evaluate("document.getElementById('factoryTab').click();document.querySelector('[data-fx=unsafe]').click();document.getElementById('fxNext').click();document.querySelectorAll('.motion-flight').length===0"))throw Error('Reduced motion');
- console.log(JSON.stringify({width,height,entry:url,result,runtimeErrors:errors,reducedMotion:'pass'}));
+ console.log(JSON.stringify({width,height,entry:url,result,resources,comparisons,labels,runtimeErrors:errors,reducedMotion:'pass'}));
  }finally{if(send)await Promise.race([send('Browser.close').catch(()=>{}),delay(500)]);ws?.close();app.kill();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
 
