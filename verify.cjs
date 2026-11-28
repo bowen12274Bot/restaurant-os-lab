@@ -1,0 +1,42 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const elements=new Map();const document={getElementById(id){if(!elements.has(id))elements.set(id,{value:'1400',innerHTML:'',textContent:'',scrollHeight:0});return elements.get(id)}};
+const context=vm.createContext({document,setInterval,clearInterval});vm.runInContext(fs.readFileSync('dist/app.js','utf8'),context);vm.runInContext(fs.readFileSync('dist/restaurant.js','utf8'),context);vm.runInContext(fs.readFileSync('dist/guide.js','utf8'),context);
+const run=code=>vm.runInContext(code,context);
+assert.equal(run("load(0);frames.find(f=>f.occupied)?.occupied"),'A 組');
+assert.equal(run("load(1);policy='fit';build();frames.find(f=>f.occupied)?.occupied"),'B 組');
+assert.equal(run("load(1);frames.find(f=>f.occupied)?.occupied"),'A 組');
+assert.equal(run("load(2);frames.find(f=>f.occupied)?.occupied"),'B 組');
+assert.equal(run("policy='ticket';resetGroups();build();frames.find(f=>f.occupied)?.occupied"),'A 組');
+assert.equal(run("policy='checkin';resetGroups();build();frames.find(f=>f.occupied)?.occupied"),'B 組');
+assert.equal(run("load(3);frames.at(-1).conflict"),true);
+for(const p of ['manager','paper','mutex']){assert.equal(run(`policy='${p}';build();frames.some(f=>f.conflict)`),false);assert.equal(run('frames.at(-1).seated.length'),1)}
+for(let i=0;i<4;i++)run(`load(${i});for(pos=0;pos<frames.length;pos++)render();pos=0;render()`);
+for(let i=0;i<3;i++){
+ run(`load(${i})`);
+ assert.equal(run('frames.every(f=>f.tables.length===8)'),true);
+ assert.equal(run('frames.every(f=>f.tables.every(t=>t.people<=t.capacity && (t.status!=="cleaning" || t.people===0)))'),true);
+ assert.equal(run('frames.every((f,i)=>i===0 || f.minute>=frames[i-1].minute)'),true);
+ assert.equal(run('new Set(frames.at(-1).seated).size===groups.length'),true);
+ assert.equal(run('frames.at(-1).tables.filter(t=>t.status==="dining").length>1'),true);
+ assert.equal(run('frames[0].tables[0].status'), i===0?'dining':'cleaning');
+}
+run("load(0);groups.push({id:'K',size:6,time:'19:00',rank:10});build();");
+assert.equal(run('frames.at(-1).seated.length'),11);
+assert.equal(run('frames[0].tables.slice(1).every(t=>t.due>frames[0].minute)'),true);
+run('load(1)');assert.match(elements.get('queue').innerHTML,/20<small>分鐘已等待/);
+assert.match(elements.get('queue').innerHTML,/waiting-person/);
+run('pos=frames.length-1;render()');assert.match(elements.get('waitingSummary').innerHTML,/等候 <strong>0<\/strong>/);
+run('load(2);policy="checkin";resetGroups();build();render()');assert.match(elements.get('queue').innerHTML,/B 組[\s\S]*A 組/);
+run('load(0);for(pos=0;pos<frames.length;pos++)render()');
+vm.runInContext(fs.readFileSync('dist/lobby.js','utf8'),context);
+assert.match(elements.get('queue').innerHTML,/reception-desk/);
+assert.match(elements.get('queue').innerHTML,/physical-bench/);
+assert.match(elements.get('queue').innerHTML,/已等 10 分鐘/);
+run('pos=frames.findIndex(f=>f.line===2);render()');
+assert.match(elements.get('queue').innerHTML,/請 A 組 2 位，到櫃檯準備入座/);
+assert.match(elements.get('queue').innerHTML,/bench-party  called/);
+run('pos=frames.findIndex(f=>f.line===3);render()');
+assert.match(elements.get('queue').innerHTML,/已帶往 T01/);
+assert.equal(run('frames[pos].tables.find(t=>t.id==="T01").guest'),'A 組');
+for(let i=0;i<4;i++)run(`load(${i});for(pos=0;pos<frames.length;pos++)render()`);
+console.log('PASS: ordering, race/mutex, table capacities, release times, wait durations, physical benches, call screen, vacated benches and all scenario frames.');

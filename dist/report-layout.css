@@ -1,0 +1,235 @@
+/* Shared presentation shell. The room artwork retains its own spatial layout. */
+.screen-layout {
+  --forest: #204e41;
+  --shell-ink: #233a33;
+  --secondary: #536960;
+  --border: #cfdbd4;
+  --rail: 184px;
+  --notes: 264px;
+  display: grid;
+  grid-template-rows: 54px minmax(0, 1fr);
+  background: #edf2ef;
+  color: var(--shell-ink);
+}
+.screen-layout > header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  height: 100%;
+  padding: 0 18px;
+  border: 0;
+  background: #193c33;
+  color: #fff;
+  box-shadow: none;
+}
+.screen-layout header .brand { flex: none; font-size: 17px; white-space: nowrap; }
+.screen-layout header :is(.edition,.brand small) { display: none; }
+.screen-layout header .scenario-switch {
+  flex: 1;
+  display: flex;
+  align-self: stretch;
+  align-items: stretch;
+  gap: 3px;
+  padding: 0 12px;
+  margin: 0;
+  border: 0;
+}
+.screen-layout header .scenario-switch button {
+  position: relative;
+  flex: 0 1 115px;
+  padding: 0 8px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: #cddcd4;
+  font-size: 14px;
+  white-space: nowrap;
+  text-align: center;
+}
+.screen-layout header .scenario-switch button[aria-selected=true] { color: white; background: #ffffff0d; }
+.screen-layout header .scenario-switch button[aria-selected=true]::after {
+  content: ""; position: absolute; inset: auto 12px 0; height: 3px; background: #c6e59e;
+}
+.screen-layout header :is(.screen-fullscreen,.present-help) {
+  border: 1px solid #577268;
+  border-radius: 6px;
+  color: #eff6ef;
+  background: transparent;
+  font-size: 12px;
+  padding: 6px 9px;
+  margin: 0;
+  white-space: nowrap;
+}
+.screen-layout header button:hover { background: #ffffff18; transform: none; }
+.screen-layout button:focus-visible,.screen-layout select:focus-visible { outline: 3px solid #9fbb53; outline-offset: 1px; }
+.screen-layout > main { padding: 13px 14px 13px 10px; }
+.screen-layout > main > section[role=tabpanel] {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0,1fr);
+  grid-template-rows: minmax(0,1fr);
+  gap: 12px;
+  padding: 0;
+}
+.screen-layout > main > :is(#buffetPanel,#fastfoodPanel) { padding-block: 0; }
+.screen-layout :is(#scenarios,#buffetScenarios,#fastScenarios,#factoryScenarios) {
+  grid-area: 1 / 1;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: auto;
+  margin: 0;
+  padding: 5px 0;
+  border: none;
+}
+.screen-layout :is(#scenarios,#buffetScenarios,#fastScenarios,#factoryScenarios)::before {
+  content: "子情境"; padding: 3px 12px 6px; color: var(--secondary); font-size: 12px; font-weight: 700;
+}
+.screen-layout :is(#scenarios,#buffetScenarios,#fastScenarios,#factoryScenarios) button {
+  flex: none;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  min-height: 47px;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--shell-ink);
+  font-size: 14px;
+  font-weight: 650;
+  text-align: left;
+  transform: none;
+}
+.screen-layout :is(#scenarios,#buffetScenarios,#fastScenarios,#factoryScenarios) button:hover { background: #e3ebe6; }
+.screen-layout :is(#scenarios,#buffetScenarios,#fastScenarios,#factoryScenarios) button.active {
+  border-color: #bdd2c4;
+  background: #dceade !important;
+  color: #173f2e !important;
+  box-shadow: inset 3px 0 #377458;
+}
+.screen-layout .algorithm-caption,.screen-layout button.active .algorithm-caption {
+  line-height: 1.35; font-size: 11px; color: #4a6256; font-weight: 500;
+}
+.screen-layout :is(.workspace,.extra-lab) {
+  grid-area: 1 / 2;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) var(--notes);
+  grid-template-rows: auto minmax(0,1fr);
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  padding: 0;
+  gap: 0;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 2px 10px #1f4a3410;
+}
+.screen-layout :is(.workspace,.extra-lab).inspector-hidden { grid-template-columns: minmax(0,1fr); }
+.screen-layout .screen-controls {
+  display: block;
+  padding: 12px 16px 10px;
+  border-bottom: 1px solid var(--border);
+  background: #fff;
+}
+.screen-layout .screen-controls .topline { display: flex; align-items: flex-start; gap: 12px; justify-content: space-between; }
+.screen-layout .screen-controls h2 { font-size: clamp(16px,1.45vw,23px); line-height: 1.35; margin: 0; color: #1c3b30; }
+.screen-layout .screen-controls .eyebrow { display: none; }
+.screen-layout .screen-controls .algorithm-current { margin: 3px 0 0; font-size: 13px; font-weight: 600; line-height: 1.5; color: #365d49; }
+.screen-layout .algorithm-current > span { font-size: 11px; color: #5d6e64; font-weight: 500; }
+.screen-layout .inspector-toggle { border: 1px solid var(--border); border-radius: 6px; padding: 5px 9px; font-size: 12px; background: white; color: var(--forest); }
+.screen-layout .inspector-toggle[aria-expanded=true] { background: #e3eee5; }
+.screen-layout .screen-controls .toolbar {
+  display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-start;
+  padding: 9px 0 0; gap: 6px 12px; font-size: 12px;
+}
+.screen-layout .screen-controls .toolbar > label { flex: 0 1 auto; }
+.screen-layout .screen-controls .toolbar select,.screen-layout #addForm.screen-add select {
+  padding: 4px 7px; height: 29px; border: 1px solid var(--border); border-radius: 5px; background: #f7f9f7; font-size: 12px;
+}
+.screen-layout .toolbar :is(.parameters,.ff-options) { display: flex; align-items: center; gap: 8px; padding: 0; margin: 0; background: none; border: 0; font-size: 11px; }
+.screen-layout .toolbar :is(.parameters,.ff-options):not(:has(label:not([hidden]))) { display: none; }
+.screen-layout .screen-controls .toolbar .playback { display: flex; flex-wrap: nowrap; align-items: center; margin-left: auto; gap: 5px; }
+.screen-layout .screen-controls .playback button,.screen-layout #addForm.screen-add button {
+  height: 29px; padding: 3px 10px; border-radius: 5px; font-size: 12px; white-space: nowrap; background: white; color: var(--shell-ink); border: 1px solid var(--border);
+}
+.screen-layout .screen-controls .playback button.primary { background: var(--forest); color: white; border-color: var(--forest); }
+.screen-layout .screen-controls .playback label { font-size: 11px; gap: 4px; }
+.screen-layout .screen-controls .playback button:hover:not(:disabled),.screen-layout .inspector-toggle:hover { border-color: #648f73; transform: none; }
+.screen-layout :is(.screen-stage,.fx-main) { grid-area: 2 / 1; min-width: 0; min-height: 0; background: #f2f5f1; }
+.screen-layout .screen-stage { display: flex; flex-direction: column; }
+.screen-layout .scene-cue {
+  display: flex; align-items: baseline; flex-wrap: wrap; flex: none;
+  gap: 2px 9px; margin: 0; padding: 8px 15px; border: 0; border-bottom: 1px solid #dbe4db; border-radius: 0;
+  background: #e9f1e9; color: #264739; text-align: left; line-height: 1.5;
+}
+.screen-layout .scene-cue > :is(span,.eyebrow) { color: #4a6957; font-size: 11px; line-height: 1.5; letter-spacing: 0; font-weight: 650; margin: 0; }
+.screen-layout .scene-cue > :is(b,h3) { color: #244632; font-size: 14px; line-height: 1.5; margin: 0; }
+.screen-layout .scene-cue > p { color: #42584a; font-size: 12px; line-height: 1.5; margin: 0; }
+.screen-layout :is(.metrics,.buffet-metrics,.ff-metrics,.fx-metrics,.extra-hint) {
+  flex: none; min-height: 0; margin: 0; border: 0; border-radius: 0; border-top: 1px solid var(--border); background: #fff;
+}
+.screen-layout :is(.metrics,.buffet-metrics,.ff-metrics,.fx-metrics) > div { padding: 7px 12px; border-color: #e2e9e3; }
+.screen-layout :is(.metrics,.buffet-metrics,.ff-metrics,.fx-metrics) strong { color: var(--forest); }
+.screen-layout .screen-inspector {
+  grid-area: 2 / 2; position: static; width: auto; align-self: stretch; padding: 0;
+  display: flex; overflow: hidden; box-shadow: none; border-left: 1px solid var(--border); background: #fcfdfb;
+}
+.screen-layout .screen-inspector p { font-size: 13px; line-height: 1.75; }
+.screen-layout .fx-main { padding: 0; gap: 4px; grid-template-rows: auto auto minmax(0,1fr) auto auto auto; }
+.screen-layout .fx-main > :is(.fx-lane,#fxStations,.fx-edges) { margin-inline: 12px; }
+.screen-layout .extra-scene { flex: 1; min-height: 0; padding: clamp(10px,3vw,38px); }
+.screen-layout .extra-row { width: 100%; max-width: 900px; margin-inline: auto; }
+.screen-layout .extra-card { background: #fff; border: 1px solid #afc4b3; box-shadow: 0 3px 8px #204a3310; }
+.screen-layout .extra-card.selected { border: 2px solid #487958; background: #e2efde; }
+.screen-layout .extra-card.bad { border-color: #c49279; background: #f9ece4; }
+.screen-layout .extra-hint { padding: 12px 16px; font-size: 13px; color: #405a49; }
+@media(max-height:690px) {
+  .screen-layout { grid-template-rows: 45px minmax(0,1fr); }
+  .screen-layout > main { padding-block: 8px; }
+  .screen-layout .screen-controls { padding: 7px 12px; }
+  .screen-layout .screen-controls .toolbar { padding-top: 6px; }
+  .screen-layout .scene-cue { padding-block: 5px; }
+}
+@media(max-width:1180px) {
+  .screen-layout { --rail: 152px; --notes: 218px; }
+  .screen-layout > main > section[role=tabpanel] { gap: 7px; }
+  .screen-layout .screen-controls .toolbar { column-gap: 7px; }
+}
+@media(max-width:1000px) {
+  .screen-layout header .scenario-switch { padding-inline: 0; }
+  .screen-layout .screen-controls .toolbar > label { flex-basis: auto; }
+  .screen-layout :is(.workspace,.extra-lab) { grid-template-columns: minmax(0,1fr); }
+  .screen-layout .screen-inspector { position: absolute; inset: 0 0 0 auto; width: min(258px,88%); grid-area: 2 / 1; z-index: 5; box-shadow: -3px 0 12px #284a361c; }
+}
+@media(max-width:800px) {
+  .screen-layout { grid-template-rows: auto minmax(0,1fr); }
+  .screen-layout > header { flex-wrap: wrap; gap: 5px; padding: 5px 10px 0; }
+  .screen-layout header .brand { margin-right: auto; }
+  .screen-layout header .scenario-switch { order: 1; flex-basis: 100%; height: 33px; }
+  .screen-layout header .scenario-switch button { flex: 1; font-size: 13px; }
+  .screen-layout > main { padding: 5px 6px 6px; }
+  .screen-layout > main > section[role=tabpanel] { grid-template: auto minmax(0,1fr) / minmax(0,1fr); gap: 4px; }
+  .screen-layout :is(#scenarios,#buffetScenarios,#fastScenarios,#factoryScenarios) { flex-direction: row; gap: 2px; padding: 0; }
+  .screen-layout :is(#scenarios,#buffetScenarios,#fastScenarios,#factoryScenarios)::before { display: none; }
+  .screen-layout :is(#scenarios,#buffetScenarios,#fastScenarios,#factoryScenarios) button { flex: 1 1 0; padding: 4px; align-items: center; text-align: center; font-size: 12px; gap: 1px; min-height: 0; }
+  .screen-layout :is(#scenarios,#buffetScenarios,#fastScenarios,#factoryScenarios) button.active { box-shadow: inset 0 -2px #377458; }
+  .screen-layout .algorithm-caption { font-size: 10px; }
+  .screen-layout :is(.workspace,.extra-lab) { grid-area: 2 / 1; }
+  .screen-layout .screen-controls { padding: 6px 9px; }
+  .screen-layout .screen-controls .algorithm-current { font-size: 12px; }
+}
+@media(max-width:540px) {
+  .screen-layout .screen-controls h2 { font-size: 15px; }
+  .screen-layout .screen-controls .toolbar { gap: 4px 8px; }
+  .screen-layout .toolbar select { max-width: 100%; }
+  .screen-layout .screen-controls .toolbar .playback { width: 100%; margin-left: 0; }
+  .screen-layout .scene-cue { padding: 5px 9px; }
+  .screen-layout .fx-main > :is(.fx-lane,#fxStations,.fx-edges) { margin-inline: 3px; }
+  .screen-layout .screen-controls .toolbar > label > select { max-width: 245px; }
+}
+
