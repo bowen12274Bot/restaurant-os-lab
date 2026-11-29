@@ -14,7 +14,8 @@
   const title=pick('.topline'),toolbar=pick('.toolbar'),settings=pick(config.settings),room=pick(config.room),metric=pick(config.metrics),detail=pick(config.detail);
   const fitButton=make('button','inspector-toggle');fitButton.type='button';fitButton.textContent='說明與紀錄';fitButton.setAttribute('aria-expanded','false');fitButton.title='顯示或隱藏步驟與演算法說明';
   const inspectorId=config.name+'Inspector';inspector.id=inspectorId;inspector.setAttribute('aria-label','情境說明與執行紀錄');fitButton.setAttribute('aria-controls',inspectorId);
-  title.append(fitButton);controls.append(title,toolbar);if(settings)toolbar.insertBefore(settings,toolbar.querySelector('.playback'));
+  const askButton=make('button','ask-ai');askButton.type='button';askButton.textContent='詢問 AI';askButton.setAttribute('aria-controls','ai-sidebar');askButton.setAttribute('aria-expanded','false');
+  title.append(fitButton,askButton);controls.append(title,toolbar);if(settings)toolbar.insertBefore(settings,toolbar.querySelector('.playback'));
   if(config.name==='restaurant'){const form=pick('#addForm');form.classList.add('screen-add');toolbar.insertBefore(form,toolbar.querySelector('.playback'));}
   canvas.append(room);viewport.append(canvas);const cue=pick(config.now);cue.classList.add('scene-cue');stage.append(cue,viewport,metric);
   const tablist=make('div','inspector-tabs');tablist.setAttribute('role','tablist');tablist.setAttribute('aria-label','說明內容');inspector.append(tablist);

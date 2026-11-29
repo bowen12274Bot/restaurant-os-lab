@@ -35,7 +35,7 @@
     const q=selector=>workspace.querySelector(selector);
     workspace.innerHTML=`<div class="screen-controls"><div class="topline"><div><h2></h2>
       <p class="algorithm-current"><span>演算法／概念</span> <strong></strong></p></div>
-      <button type="button" class="inspector-toggle" aria-controls="${world}Inspector" aria-expanded="false">說明與紀錄</button></div>
+      <button type="button" class="inspector-toggle" aria-controls="${world}Inspector" aria-expanded="false">說明與紀錄</button><button type="button" class="ask-ai" aria-controls="ai-sidebar" aria-expanded="false">詢問 AI</button></div>
       <div class="toolbar"><label><span class="rule-label"></span><select data-control="rule"></select></label><div class="playback">
       <button data-control="reset">↺ 重設</button><button data-control="next">下一步 →</button><button data-control="play" class="primary">▶ 自動播放</button>
       <label>速度 <select data-control="speed"><option value="1800">正常</option><option value="3000">慢速</option><option value="850">快速</option></select></label></div></div></div>

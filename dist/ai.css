@@ -1,0 +1,21 @@
+.screen-layout .topline .inspector-toggle { margin-left: auto; }
+.screen-layout .topline .ask-ai { flex: none; padding: 5px 9px; border: 1px solid #315b46; border-radius: 6px; background: #315b46; color: white; font-size: 12px; }
+.screen-layout.ai-open { grid-template-columns: minmax(0,1fr) clamp(280px,25vw,384px); --rail: 144px; }
+.screen-layout.ai-open > header { grid-column: 1 / -1; }
+.screen-layout.ai-open > main { grid-area: 2 / 1; min-width: 0; padding-right: 7px; }
+#ai-sidebar { grid-area: 2 / 2; display: flex; flex-direction: column; overflow: hidden; min-height: 0; margin: 13px 10px 13px 0; background: white; border: 1px solid var(--border); border-radius: 12px; }
+.ai-heading { display: flex; align-items: center; justify-content: space-between; padding: 14px 14px 0; }
+.ai-heading h2 { font-size: 18px; margin: 0; }
+.ai-heading button { background: transparent; color: var(--forest); border: 1px solid var(--border); padding: 4px 9px; border-radius: 6px; }
+.ai-scene { margin: 0; padding: 5px 14px 10px; border-bottom: 1px solid var(--border); color: var(--secondary); font-size: 13px; }
+.ai-thread { flex: 1; min-height: 0; overflow: auto; padding: 12px; }
+.ai-message { margin-bottom: 12px; }
+.ai-message b { font-size: 12px; color: var(--forest); }
+.ai-message p { margin: 3px 0 0; padding: 8px 10px; background: #f2f5f3; border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.6; }
+.ai-message.user { margin-left: 20px; }
+.ai-message.user p { background: #e5f1e7; }
+.ai-status { margin: 0; padding: 0 12px; color: var(--secondary); font-size: 13px; }
+#ai-sidebar form { display: grid; gap: 6px; padding: 12px; border-top: 1px solid var(--border); }
+#ai-sidebar label { font-size: 13px; }
+#ai-sidebar textarea { width: 100%; box-sizing: border-box; padding: 8px; font: inherit; resize: none; border: 1px solid #a7b9ac; border-radius: 6px; }
+#ai-sidebar form button { justify-self: end; background: var(--forest); color: white; border: 0; border-radius: 6px; padding: 6px 14px; }

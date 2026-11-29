@@ -1,0 +1,13 @@
+{
+  "name": "restaurant-os-lab",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node ai/server.mjs"
+  },
+  "dependencies": {
+    "ws": "8.23.1"
+  }
+}

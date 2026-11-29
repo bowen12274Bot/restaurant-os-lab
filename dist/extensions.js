@@ -109,7 +109,7 @@
    lab.innerHTML=`<div class="screen-controls extra-controls">
      <div class="topline"><div class="extra-heading"><h2>${fit?'六人家庭該坐哪一桌？':'12:06 收到麥香魚訂單，該先取哪批魚排？'}</h2>
      <p class="algorithm-current"><span>演算法／概念</span> <strong>${algorithm}</strong></p></div>
-     <button type="button" class="inspector-toggle" data-extra="notes" aria-controls="${notesId}" aria-expanded="${notesOpen}">${notesOpen?'收起說明':'說明與紀錄'}</button></div>
+     <button type="button" class="inspector-toggle" data-extra="notes" aria-controls="${notesId}" aria-expanded="${notesOpen}">${notesOpen?'收起說明':'說明與紀錄'}</button><button type="button" class="ask-ai" aria-controls="ai-sidebar" aria-expanded="${document.body.classList.contains('ai-open')}">詢問 AI</button></div>
      <div class="toolbar"><label>比較規則 <select data-extra="policy">${choices.map(([v,t])=>`<option value="${v}" ${v===policy?'selected':''}>${t}</option>`).join('')}</select></label>
      <div class="playback"><button data-extra="reset">↺ 重設</button><button data-extra="next" ${disabled}>下一步 →</button>
      <button data-extra="play" class="primary" ${disabled}>${timer?'Ⅱ 暫停':'▶ 自動播放'}</button>
