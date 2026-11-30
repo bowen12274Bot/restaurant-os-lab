@@ -35,7 +35,7 @@
     const q=selector=>workspace.querySelector(selector);
     workspace.innerHTML=`<div class="screen-controls"><div class="topline"><div><h2></h2>
       <p class="algorithm-current"><span>演算法／概念</span> <strong></strong></p></div>
-      <button type="button" class="inspector-toggle" aria-controls="${world}Inspector" aria-expanded="false">說明與紀錄</button></div>
+      <button type="button" class="inspector-toggle" aria-controls="${world}Inspector" aria-expanded="false">說明與紀錄</button><button type="button" class="ask-ai" aria-controls="ai-sidebar" aria-expanded="false">詢問 AI</button></div>
       <div class="toolbar"><label><span class="rule-label"></span><select data-control="rule"></select></label><div class="playback">
       <button data-control="reset">↺ 重設</button><button data-control="next">下一步 →</button><button data-control="play" class="primary">▶ 自動播放</button>
       <label>速度 <select data-control="speed"><option value="1800">正常</option><option value="3000">慢速</option><option value="850">快速</option></select></label></div></div></div>
@@ -45,6 +45,25 @@
     nav.innerHTML=chapters.map(ch=>`<button data-topic="${ch.id}" aria-pressed="false">${ch.name}<span class="algorithm-caption">${ch.caption}</span></button>`).join('');
     const board=q('.resource-board'),viewport=q('.resource-viewport'),control=name=>q('[data-control="'+name+'"]');
     let chapter,rule,frames=[],pos=0,timer=null;
+    workspace.readAiFrame=()=>{
+      const f=frames[pos];
+      let facts;
+      if(world==='irrigation'){
+        facts={active_zone:areas[f.active]??null,slot_index:f.slot<0?null:f.slot,
+          units:chapter.id==='weighted'?'小時':chapter.id==='rotation'?'天':'時段',
+          zones:[...board.querySelectorAll('.field')].map((field,i)=>({name:areas[i],
+            condition:field.querySelector('.paddy-label span').textContent,supplied:f.counts[i]})),
+          schedule:[...board.querySelectorAll('.plan-slots > span')].map(el=>el.textContent)};
+      }else if(chapter.id==='dispatch'){
+        facts={phase:f.phase,batches:[...board.querySelectorAll('.batch-shelf')].map(el=>({
+          batch:el.querySelector('b').textContent,arrival:el.querySelector('.rack-top span').textContent,
+          expiry:el.querySelector('strong').textContent,status:el.querySelector('.batch-state').textContent}))};
+      }else{
+        facts={pallets:load,phase:f.phase,free_spaces:Object.fromEntries(areas.map((zone,i)=>[zone,f.free[i]])),
+          scanning:areas[f.scan]??null,selected_zone:areas[f.target]??null};
+      }
+      return {key:chapter.id,policy:rule,step_index:pos,facts};
+    };
     function fit(){
       if(panel.hidden||!board.offsetHeight)return;
       const scale=Math.min(1.45,(viewport.clientWidth-12)/board.offsetWidth,(viewport.clientHeight-10)/board.offsetHeight);

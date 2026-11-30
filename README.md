@@ -1,6 +1,22 @@
 # 餐飲情境實驗室：六情境報告版
 
-直接開啟「開啟互動網站.html」，或 dist/index.html。全站可離線使用，不需安裝套件。
+直接開啟「開啟互動網站.html」，或 dist/index.html，即可離線使用六個模擬。使用「詢問 AI」時，請從下列服務開啟報告。
+
+## 詢問 AI
+
+使用 Node.js 22 或更新版本。報告電腦與研究室服務須能透過私人網路互通。在專案根目錄執行 `npm ci` 安裝鎖定版本的依賴。首次設定時，若尚無 `.env`，請複製 `.env.example` 為 `.env`。在該私人檔案填入研究室提供的 `MODEL_SERVER_URL` 和 `MODEL_API_KEY`。也可以在後端程序的環境變數提供這兩項設定。
+
+```powershell
+node ai/server.mjs
+```
+
+在報告電腦開啟 `http://127.0.0.1:8787`。網站先啟動，後端隨即以單一 WebSocket 連線等候模型。終端機顯示 `READY` 後，在目前情境點「詢問 AI」並輸入問題。每次送出都包含當步資訊與最近對話，左側模擬可繼續操作。模型輸出會逐段出現在右欄，達生成上限或未完成的回答會附上標記。
+
+`CONNECTING` 表示建立連線中，`LOADING` 表示模型載入中。若出現 `DISCONNECTED`，請查看終端機原因，確認私人網路與設定後按 Ctrl+C 停止，再執行同一指令手動重連。每次啟動只執行一個後端程序，以免占用唯一的遠端 Session。
+
+本階段遠端只提供模型推論。行為指示、過往對話與本次問題在報告電腦組成一個文字 prompt。教材檢索、skill 與知識庫仍待研究室提供正式介面。`node --test tests/ai.test.mjs` 透過獨立的本機通訊替身測試，不需要研究室金鑰。
+
+**使用 GitHub Pages。** 靜態站與 AI 服務可分開部署。將上述 Node 服務置於有存取控制的 HTTPS 反向代理後方，設定 `AI_ALLOWED_ORIGIN` 為網站來源（例如 `https://bowen12274Bot.github.io`，請以瀏覽器的 `location.origin` 為準）。在 `dist/index.html` 的 head 內加入 `<meta name="ai-endpoint" content="https://你的服務網域/api/ask">`。模型網址與金鑰只放在後端。課堂上從本機開啟報告，只需報告電腦能連到模型電腦。
 
 ## 精緻動畫更新
 

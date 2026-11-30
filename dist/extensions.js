@@ -10,9 +10,12 @@
     return `<i class="dining-guest guest-${index}" data-transfer="person-${index}" aria-hidden="true"></i>`;
   }
 
-  function diningScene(pos,policy){
+  function assignedTable(pos,policy){
     const suitable=diningTables.filter(table=>table.capacity>=groupSize);
-    const choice=policy==='best'?suitable.reduce((a,b)=>a.capacity<=b.capacity?a:b):diningTables[2];
+    return pos===2 ? (policy==='best'?suitable.reduce((a,b)=>a.capacity<=b.capacity?a:b):diningTables[2]) : null;
+  }
+  function diningScene(pos,policy){
+    const choice=assignedTable(pos,policy);
     const seated=pos===2;
     const room=diningTables.map(({name,capacity})=>{
       const assigned=seated&&name===choice.name;
@@ -85,6 +88,16 @@
   lab.className='extra-lab';lab.hidden=true;panel.append(lab);let pos=0,policy=c.kind==='fit'?'best':'fifo',timer=null,speed=2600;
   const stopExtra=()=>{clearInterval(timer);timer=null;const b=lab.querySelector('[data-extra="play"]');if(b)b.textContent='▶ 自動播放';};
   const max=()=>c.kind==='fit'?2:3;
+  lab.readAiFrame=()=>{
+    const selected=assignedTable(pos,policy);
+    const facts=c.kind==='fit'?{
+      party_size:groupSize,selected_table:selected?.name??null,
+      tables:diningTables.map(({name,capacity})=>({name,capacity,available:selected?.name!==name,
+        seats_after_seating_party:capacity>=groupSize?capacity-groupSize:null}))
+    }:{order_time:'12:06',batches:batches.map(({name,entered,minute})=>({name,entered,minutes_in_cabinet:orderMinute-minute})),
+      selected_batch:lab.querySelector('.dispensed')?.dataset.batch??null};
+    return {key:c.kind,policy,step_index:pos,facts};
+  };
   function fitBoard(){
    const board=lab.querySelector('.detail-board');
    if(!board||!board.offsetHeight||lab.hidden||panel.hidden)return;
@@ -109,7 +122,7 @@
    lab.innerHTML=`<div class="screen-controls extra-controls">
      <div class="topline"><div class="extra-heading"><h2>${fit?'六人家庭該坐哪一桌？':'12:06 收到麥香魚訂單，該先取哪批魚排？'}</h2>
      <p class="algorithm-current"><span>演算法／概念</span> <strong>${algorithm}</strong></p></div>
-     <button type="button" class="inspector-toggle" data-extra="notes" aria-controls="${notesId}" aria-expanded="${notesOpen}">${notesOpen?'收起說明':'說明與紀錄'}</button></div>
+     <button type="button" class="inspector-toggle" data-extra="notes" aria-controls="${notesId}" aria-expanded="${notesOpen}">${notesOpen?'收起說明':'說明與紀錄'}</button><button type="button" class="ask-ai" aria-controls="ai-sidebar" aria-expanded="${document.body.classList.contains('ai-open')}">詢問 AI</button></div>
      <div class="toolbar"><label>比較規則 <select data-extra="policy">${choices.map(([v,t])=>`<option value="${v}" ${v===policy?'selected':''}>${t}</option>`).join('')}</select></label>
      <div class="playback"><button data-extra="reset">↺ 重設</button><button data-extra="next" ${disabled}>下一步 →</button>
      <button data-extra="play" class="primary" ${disabled}>${timer?'Ⅱ 暫停':'▶ 自動播放'}</button>
