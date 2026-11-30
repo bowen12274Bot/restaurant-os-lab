@@ -10,6 +10,7 @@ const errors = new Map(Object.entries({
   disconnected:'模型服務未連線，請檢查設定並重新啟動本地後端。',
   connecting:'正在連接模型服務。', loading:'模型正在載入，請稍後再提問。',
   idle_timeout:'等待模型服務資料逾時。', interrupted:'推論串流中斷，回答未完成。',
+  no_visible_length:'已達模型生成上限，尚未產生可見回答。',
   upstream:'遠端模型服務回報錯誤。', protocol:'模型服務傳回非預期的通訊格式。'
 }));
 export class ModelError extends Error {
@@ -19,6 +20,12 @@ export class ModelError extends Error {
     this.status = status;
   }
 }
+
+const stages = new Set(['retrieval','preparation','model_processing','thinking','generating']);
+const counts = ['context_tokens','input_tokens','generation_budget','documents','generated_tokens',
+  'cache_tokens','evaluated_tokens','prompt_eval_count','usage_prompt_tokens','thinking_chars','visible_chars'];
+const measurements = ['queue_ms','task_ms','retrieval_ms','first_native_ms','first_visible_ms','engine_ms',
+  'prefill_ms','decode_ms','decode_tokens_per_s'];
 
 // Decode UTF-8 before splitting lines. CRLF may span two chunks.
 export async function* readEvents(body, onBytes) {
@@ -55,6 +62,9 @@ export class RemoteModelClient {
   #timer;
   #started = false;
   #state = 'DISCONNECTED';
+  #model = '';
+  #since = performance.now();
+  #durations = {};
 
   constructor({url, key, idleMs = 30000, log = console.log}) {
     this.#url = url;
@@ -63,7 +73,19 @@ export class RemoteModelClient {
     this.log = log;
   }
   get state() { return this.#state; }
+  get status() {
+    const durations = {...this.#durations};
+    if (['CONNECTING','LOADING'].includes(this.#state))
+      durations[this.#state] = performance.now() - this.#since;
+    return {state:this.#state, attempted:this.#started, model:this.#model, durations};
+  }
   #set(state, detail = '') {
+    if (state !== this.#state) {
+      const now = performance.now();
+      if (['CONNECTING','LOADING'].includes(this.#state)) this.#durations[this.#state] = now-this.#since;
+      this.#since = now;
+    }
+    if (['LOADING','READY'].includes(state)) this.#model = detail;
     this.#state = state;
     this.log(('[Model] '+state+' '+detail).trimEnd());
   }
@@ -82,6 +104,17 @@ export class RemoteModelClient {
     this.#session.abort(new ModelError('disconnected',503));
     this.#set('DISCONNECTED', reason);
     if (terminate) this.#socket?.terminate();
+  }
+  #terminalStats(raw) {
+    if (!raw || typeof raw !== 'object') return undefined;
+    const stats = {};
+    for (const key of ['model','finish'])
+      if (typeof raw[key] === 'string' && raw[key]) stats[key] = this.#safe(raw[key]);
+    for (const key of counts)
+      if (Number.isSafeInteger(raw[key]) && raw[key]>=0) stats[key]=raw[key];
+    for (const key of measurements)
+      if (Number.isFinite(raw[key]) && raw[key]>=0) stats[key]=raw[key];
+    return stats;
   }
   #deadline(ms, detail) {
     clearTimeout(this.#timer);
@@ -159,7 +192,8 @@ export class RemoteModelClient {
     try {
       if (timing) timing.submittedMs = performance.now();
       const response = await fetch(new URL('/api/inference',this.#url), {method:'POST', signal, redirect:'error',
-        headers:{Authorization:'Bearer '+this.#key,'X-Session-ID':this.#sid,'Content-Type':'application/json'},body});
+        headers:{Authorization:'Bearer '+this.#key,'X-Session-ID':this.#sid,'Content-Type':'application/json',
+          'X-Inference-Telemetry':'1'},body});
       touch();
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
@@ -170,13 +204,21 @@ export class RemoteModelClient {
       if (response.status !== 200 || !/^text\/event-stream(?:\s*;|$)/i.test(response.headers.get('content-type') || '')) throw new ModelError('protocol');
       let task;
       for await (const {event,data} of readEvents(response.body,touch)) {
-        if (!['queued','start','delta','done','error'].includes(event)) continue;
+        if (!['queued','start','stage','delta','done','error'].includes(event)) continue;
         if (!data?.task_id || (task && data.task_id !== task)) throw new ModelError('protocol');
         task = data.task_id;
         if (event === 'error') {
           if (timing) timing.remoteError = this.#safe(data.reason);
           this.log('[Model] 推論失敗 '+this.#safe(data.reason));
-          throw new ModelError(data.reason);
+          const failure=new ModelError(data.reason === 'No visible output (length)' ? 'no_visible_length' : data.reason);
+          if (failure.code==='upstream' && typeof data.reason==='string' && data.reason.trim())
+            failure.message=this.#safe(data.reason);
+          failure.stats=this.#terminalStats(data.stats);
+          throw failure;
+        }
+        if (event === 'stage') {
+          if (stages.has(data.stage)) yield {event,stage:data.stage};
+          continue;
         }
         if (event === 'delta' && typeof data.text !== 'string') throw new ModelError('protocol');
         if (timing && event === 'delta' && data.text.trim() && timing.firstDeltaMs == null) {
@@ -184,9 +226,11 @@ export class RemoteModelClient {
         }
         if (event === 'done') {
           if (!['stop','length'].includes(data.finish)) throw new ModelError('protocol');
-          yield {event,finish:data.finish}; return;
+          yield {event,finish:data.finish,stats:this.#terminalStats(data.stats)}; return;
         }
         if (event === 'delta') yield {event,text:data.text};
+        else if (event === 'queued' && Number.isSafeInteger(data.position) && data.position >= 1)
+          yield {event,position:data.position};
         else yield {event};
       }
       throw new ModelError('interrupted');
