@@ -6,8 +6,10 @@ const factoryTopics = {
 };
 let factoryTimer=null,factoryPos=0,factoryPolicy='unsafe',factoryFrames=FactoryModel.simulate('unsafe');
 function stopFactory(){clearInterval(factoryTimer);factoryTimer=null;document.getElementById('fxPlay').textContent='▶ 自動播放';}
+let displayedFactoryFrame;
 function renderFactory(){
  const $=id=>document.getElementById(id),f=factoryFrames[factoryPos];
+ displayedFactoryFrame={frame:f,policy:factoryPolicy,index:factoryPos};
  $('fxQuestion').textContent=factoryTopics[factoryPolicy].question;
  $('factoryAlgorithm').textContent=factoryTopics[factoryPolicy].algorithm;
  $('fxAction').textContent=f.title;$('fxReason').textContent=f.reason;

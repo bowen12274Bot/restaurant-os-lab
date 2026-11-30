@@ -68,8 +68,8 @@ async function browserTurn(id,question) {
     marks.error=part.error ?? null;
     terminal();
   };
-  const texts=()=>log.querySelectorAll('.assistant p');
-  const content=()=>texts().length>before?texts()[before].textContent.replace(/\n〔(?:已達模型生成上限|回答未完成)〕$/u,''):'';
+  const texts=()=>log.querySelectorAll('.assistant .ai-answer');
+  const content=()=>texts().length>before?texts()[before].innerText:'';
   const observer=new MutationObserver(()=>{
     if(marks.domMs!==null || !content().trim() || !texts()[before].getBoundingClientRect().width)return;
     marks.domMs=performance.now();

@@ -45,6 +45,25 @@
     nav.innerHTML=chapters.map(ch=>`<button data-topic="${ch.id}" aria-pressed="false">${ch.name}<span class="algorithm-caption">${ch.caption}</span></button>`).join('');
     const board=q('.resource-board'),viewport=q('.resource-viewport'),control=name=>q('[data-control="'+name+'"]');
     let chapter,rule,frames=[],pos=0,timer=null;
+    workspace.readAiFrame=()=>{
+      const f=frames[pos];
+      let facts;
+      if(world==='irrigation'){
+        facts={active_zone:areas[f.active]??null,slot_index:f.slot<0?null:f.slot,
+          units:chapter.id==='weighted'?'小時':chapter.id==='rotation'?'天':'時段',
+          zones:[...board.querySelectorAll('.field')].map((field,i)=>({name:areas[i],
+            condition:field.querySelector('.paddy-label span').textContent,supplied:f.counts[i]})),
+          schedule:[...board.querySelectorAll('.plan-slots > span')].map(el=>el.textContent)};
+      }else if(chapter.id==='dispatch'){
+        facts={phase:f.phase,batches:[...board.querySelectorAll('.batch-shelf')].map(el=>({
+          batch:el.querySelector('b').textContent,arrival:el.querySelector('.rack-top span').textContent,
+          expiry:el.querySelector('strong').textContent,status:el.querySelector('.batch-state').textContent}))};
+      }else{
+        facts={pallets:load,phase:f.phase,free_spaces:Object.fromEntries(areas.map((zone,i)=>[zone,f.free[i]])),
+          scanning:areas[f.scan]??null,selected_zone:areas[f.target]??null};
+      }
+      return {key:chapter.id,policy:rule,step_index:pos,facts};
+    };
     function fit(){
       if(panel.hidden||!board.offsetHeight)return;
       const scale=Math.min(1.45,(viewport.clientWidth-12)/board.offsetWidth,(viewport.clientHeight-10)/board.offsetHeight);
